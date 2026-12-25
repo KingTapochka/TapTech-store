@@ -1,0 +1,3 @@
+{% set compose = lookup("ansible.builtin.file", playbook_dir ~ "/../docker-compose.yml") | from_yaml %}
+{% set local = {"services": {"nginx": {"ports": ["127.0.0.1:80:80"]}}} %}
+{{ compose | combine(local, recursive=true) | to_nice_yaml(indent=2, sort_keys=false) }}

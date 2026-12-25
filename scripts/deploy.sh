@@ -9,7 +9,7 @@ if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 1
 fi
 
-cd /home/devops/computer-store
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 echo "Деплой $TAG"
 sed -i "s/^BACKEND_TAG=.*/BACKEND_TAG=${TAG}/" .env
@@ -20,7 +20,7 @@ docker compose up -d --no-deps backend
 
 # Ждём, пока backend станет healthy, максимум 60 секунд
 for i in $(seq 1 12); do
-  STATUS=$(docker inspect -f '{{.State.Health.Status}}' computer-store-backend-1)
+  STATUS=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)")
   if [ "$STATUS" = "healthy" ]; then
     echo "Готово: $TAG работает"
     exit 0

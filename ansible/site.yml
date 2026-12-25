@@ -1,5 +1,5 @@
 - name: Настройка сервера и развёртывание приложения
-  hosts: all
+  hosts: test:prod
   become: true
   roles:
     - base

@@ -1,0 +1,35 @@
+---
+- name: TapTech HOME
+  hosts: home
+  become: true
+  vars:
+    docker_users: []
+  pre_tasks:
+    - name: Проверить стенд и параметры
+      ansible.builtin.assert:
+        that:
+          - inventory_hostname == "taptech-home-test"
+          - ansible_facts.hostname == "taptech-home-test"
+          - app_dir == "/home/devops/computer-store-home"
+          - not tls_enabled
+          - backend_tag is match("^v[0-9]+[.][0-9]+[.][0-9]+$")
+          - postgres_password | length >= 24
+          - redis_password | length >= 24
+        quiet: true
+      no_log: true
+    - name: Проверить активную синхронизацию через chrony
+      ansible.builtin.command: systemctl is-active chrony
+      changed_when: false
+  roles:
+    - role: docker
+      when: install_docker | default(false) | bool
+    - app
+  post_tasks:
+    - name: Проверить API после перезапуска Nginx
+      ansible.builtin.uri:
+        url: http://127.0.0.1/api/health
+        status_code: 200
+      register: api_check
+      retries: 10
+      delay: 3
+      until: api_check.status == 200
