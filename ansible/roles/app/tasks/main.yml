@@ -10,7 +10,17 @@
     - "{{ app_dir }}/scripts"
     - "{{ app_dir }}/nginx/conf.d"
 
+- name: Собрать Compose для HOME с локальным HTTP
+  ansible.builtin.template:
+    src: compose-home.yml.j2
+    dest: "{{ app_dir }}/docker-compose.yml"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+  when: '"home" in group_names'
+
 - name: Скопировать docker-compose.yml
+  when: '"home" not in group_names'
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/../docker-compose.yml"
     dest: "{{ app_dir }}/docker-compose.yml"

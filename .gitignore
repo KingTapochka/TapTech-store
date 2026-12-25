@@ -16,3 +16,5 @@ venv/
 *.db
 .idea/
 .vscode/
+/ansible/inventory/home.local.yml
+/ansible/inventory/group_vars/home/vault.yml
