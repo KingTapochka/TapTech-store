@@ -200,3 +200,38 @@ Module result deserialization failed: No start of json char found
 2. Проверил выполнение sudo команд через -b -K.
 3. Запустил плейбук установки Docker с параметром -K.
    Установка завершилась успешно, failed=0
+
+## 12 Ошибка зеркалирования репозитория GitLab в GitHub
+
+Симптом:
+После объединения ветки feat/home с main через merge
+пришло уведомление от GitLab A remote mirror update has failed
+Pipeline прошёл успешно, но изменения в GitHub не появились
+
+Диагностика:
+1. В GitLab в разделе Settings/Repository/Mirroring repositories
+   обнаружил ошибку:
+   GH007: Your push would publish a private email address
+2. Сравнил последние коммиты в GitLab и GitHub.
+   В GitLab последний коммит b2e7774, в GitHub cf6ed14
+3. Проверил email автора коммитов.
+   Локальные коммиты создавались с адресом noreply,
+   а merge коммит был создан через интерфейс GitLab с личным email
+4. В GitHub включена защита от публикации приватного email,
+   поэтому GitHub отклонил обновление зеркала.
+
+Исправление:
+1. В настройках профиля GitLab изменил Commit email
+   на автоматически сгенерированный приватный адрес
+2. Создал локальную резервную ветку backup/before-email-fix
+   для сохранения исходного состояния main
+3. Пересоздал последний merge коммит с текущими данными автора
+   командой git commit --amend --no-edit --reset-author.
+4. Сравнил изменения через git diff с резервной веткой
+   Содержимое файлов не изменилось, оба родительских коммита сохранились
+5. Временно разрешил Force Push для защищённой ветки main
+6. Отправил исправленный коммит через git push --force-with-lease
+   с явным указанием ожидаемого хеша удалённой ветки
+7. Повторно запретил Force Push
+8. Проверил зеркалирование. Последний коммит в GitLab и GitHub
+   совпадает — cce1c50
